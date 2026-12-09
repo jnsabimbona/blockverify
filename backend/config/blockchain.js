@@ -24,7 +24,14 @@ function loadDeployment() {
       "Run `npm run deploy` in the project root, then restart the backend."
     );
   }
-  deploymentCache = JSON.parse(fs.readFileSync(filePath, "utf8"));
+  const info = JSON.parse(fs.readFileSync(filePath, "utf8"));
+  // Environment overrides let you point a deployed server at a public-network contract
+  // (e.g. Sepolia) without editing or committing deployment.json.
+  if (process.env.CONTRACT_ADDRESS) info.contractAddress = process.env.CONTRACT_ADDRESS;
+  if (process.env.CHAIN_ID)         info.chainId         = process.env.CHAIN_ID;
+  if (process.env.DEPLOY_BLOCK)     info.deployBlock     = Number(process.env.DEPLOY_BLOCK);
+  if (process.env.NETWORK_NAME)     info.network         = process.env.NETWORK_NAME;
+  deploymentCache = info;
   return deploymentCache;
 }
 
