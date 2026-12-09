@@ -1,0 +1,24 @@
+{
+  "name": "blockchain-doc-verify",
+  "version": "2.0.0",
+  "description": "Blockchain-Based Document Integrity Verification System – NFSU Minor Project",
+  "private": true,
+  "scripts": {
+    "compile":      "hardhat compile",
+    "test":         "hardhat test",
+    "node":         "hardhat node",
+    "deploy":       "hardhat run scripts/deploy.js --network localhost",
+    "deploy:sepolia": "hardhat run scripts/deploy.js --network sepolia",
+    "deploy:amoy":  "hardhat run scripts/deploy.js --network amoy",
+    "issuer":       "hardhat run scripts/manageIssuer.js --network localhost",
+    "install:all":  "npm install && npm --prefix backend install",
+    "init-db":      "npm --prefix backend run init-db",
+    "backend":      "npm --prefix backend start",
+    "dev":          "npm --prefix backend run dev"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "dotenv": "^16.4.5",
+    "hardhat": "^2.22.3"
+  }
+}

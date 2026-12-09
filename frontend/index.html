@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BlockVerify – Document Integrity System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- ── HEADER ──────────────────────────────────────────────── -->
+  <header>
+    <div class="brand">
+      <span class="brand-icon">⛓️</span>
+      <span class="brand-name">BlockVerify</span>
+      <span class="brand-sub">Document Integrity System</span>
+    </div>
+    <nav>
+      <button class="nav-btn active" data-tab="register">Register</button>
+      <button class="nav-btn" data-tab="verify">Verify</button>
+      <button class="nav-btn" data-tab="history">History</button>
+      <button class="nav-btn" data-tab="audit">Audit Log</button>
+      <button class="nav-btn" data-tab="about">About</button>
+    </nav>
+    <div class="header-right">
+      <button class="btn-key hidden" id="btn-admin-key" title="Admin API key">🔑 <span id="admin-key-label">Admin key</span></button>
+      <div class="status-pills" id="status-pills" title="System status">
+        <span class="status-pill" id="pill-chain"><span class="dot"></span>Chain</span>
+        <span class="status-pill" id="pill-db"><span class="dot"></span>DB</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── MAIN ────────────────────────────────────────────────── -->
+  <main>
+
+    <!-- ── TAB: REGISTER ─────────────────────────────────────── -->
+    <section id="tab-register" class="tab active">
+      <div class="card">
+        <h2>📝 Register Document</h2>
+        <p class="card-sub">Upload one or more documents to record their cryptographic fingerprints on the Ethereum blockchain. Several files are registered in a single transaction.</p>
+
+        <div class="drop-zone" id="reg-drop-zone">
+          <div class="drop-icon">📂</div>
+          <p>Drag &amp; drop file(s) here, or <span class="link">browse</span></p>
+          <input type="file" id="reg-file" multiple hidden />
+          <p class="file-hint">Any file type accepted • Max 100 MB each • Up to 20 files per batch</p>
+        </div>
+
+        <ul class="file-list hidden" id="reg-file-list"></ul>
+
+        <div class="form-grid hidden" id="reg-options">
+          <label>Display name <span class="opt">(optional)</span>
+            <input type="text" id="reg-doc-name" maxlength="200" placeholder="e.g. B.Sc. Degree – Alice Kamanzi" />
+          </label>
+          <label>Issuer note <span class="opt">(optional, stored off-chain)</span>
+            <input type="text" id="reg-note" maxlength="500" placeholder="e.g. Batch 2026, Case #42" />
+          </label>
+        </div>
+
+        <button class="btn-primary" id="btn-register" disabled>
+          <span class="btn-icon">⛓️</span> Register on Blockchain
+        </button>
+
+        <div id="reg-result" class="result-box hidden"></div>
+      </div>
+    </section>
+
+    <!-- ── TAB: VERIFY ───────────────────────────────────────── -->
+    <section id="tab-verify" class="tab">
+      <div class="card">
+        <h2>🔍 Verify Document</h2>
+        <p class="card-sub">Check a document's authenticity against the blockchain ledger.</p>
+
+        <div class="mode-switch" role="radiogroup">
+          <label class="mode-opt"><input type="radio" name="ver-mode" value="local" checked />
+            <span><strong>🔒 Private</strong><small>File is hashed in your browser and never leaves your computer</small></span></label>
+          <label class="mode-opt"><input type="radio" name="ver-mode" value="upload" />
+            <span><strong>⬆️ Upload</strong><small>File is sent to the server, hashed there and deleted</small></span></label>
+          <label class="mode-opt"><input type="radio" name="ver-mode" value="hash" />
+            <span><strong>#️⃣ By hash</strong><small>Paste a SHA-256 hash you already have</small></span></label>
+        </div>
+
+        <div id="ver-file-area">
+          <div class="drop-zone" id="ver-drop-zone">
+            <div class="drop-icon">🔎</div>
+            <p>Drag &amp; drop your file here, or <span class="link">browse</span></p>
+            <input type="file" id="ver-file" hidden />
+            <p class="file-hint">Any file type accepted • Max 100 MB</p>
+          </div>
+          <ul class="file-list hidden" id="ver-file-list"></ul>
+        </div>
+
+        <div id="ver-hash-area" class="hidden">
+          <input type="text" id="ver-hash-input" class="hash-input" maxlength="66"
+                 placeholder="64-character SHA-256 hash, e.g. 9f86d081884c7d65…" spellcheck="false" />
+        </div>
+
+        <button class="btn-primary btn-verify" id="btn-verify" disabled>
+          <span class="btn-icon">🔍</span> Verify Integrity
+        </button>
+
+        <div id="ver-result" class="result-box hidden"></div>
+      </div>
+    </section>
+
+    <!-- ── TAB: HISTORY ──────────────────────────────────────── -->
+    <section id="tab-history" class="tab">
+      <div class="card">
+        <div class="history-header">
+          <h2>📜 Registration History</h2>
+          <div class="toolbar">
+            <button class="btn-secondary" id="btn-export">⬇ Export CSV</button>
+            <button class="btn-secondary" id="btn-refresh">↻ Refresh</button>
+          </div>
+        </div>
+
+        <div class="filters">
+          <input type="search" id="hist-search" placeholder="Search name, SHA-256 or tx hash…" />
+          <select id="hist-status">
+            <option value="">All statuses</option>
+            <option value="Active">Active</option>
+            <option value="Revoked">Revoked</option>
+          </select>
+        </div>
+
+        <div id="stats-bar" class="stats-bar"></div>
+        <p id="history-source" class="source-note hidden"></p>
+
+        <div id="history-table-wrap" class="table-wrap">
+          <table id="history-table" class="hidden">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Document Name</th>
+                <th>SHA-256 Hash</th>
+                <th>Registered At</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+          <div id="history-empty" class="empty-state">
+            <span>📭</span><p>No documents registered yet.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TAB: AUDIT LOG ────────────────────────────────────── -->
+    <section id="tab-audit" class="tab">
+      <div class="card">
+        <div class="history-header">
+          <h2>🕵️ Verification Audit Log</h2>
+          <button class="btn-secondary" id="btn-audit-refresh">↻ Refresh</button>
+        </div>
+        <p class="card-sub">Chain-of-custody trail: every verification attempt is recorded with its result, method, time and origin IP.</p>
+        <div class="filters">
+          <input type="search" id="audit-hash" placeholder="Filter by SHA-256 hash (optional)" spellcheck="false" />
+        </div>
+        <div class="table-wrap">
+          <table id="audit-table" class="hidden">
+            <thead>
+              <tr><th>Time</th><th>Result</th><th>Method</th><th>SHA-256 Hash</th><th>File</th><th>Client IP</th></tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+          <div id="audit-empty" class="empty-state">
+            <span>🗒️</span><p id="audit-empty-msg">No verifications recorded yet.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TAB: ABOUT ─────────────────────────────────────────── -->
+    <section id="tab-about" class="tab">
+      <div class="card about-card">
+        <h2>ℹ️ About BlockVerify</h2>
+        <div class="about-grid">
+          <div class="about-item">
+            <div class="about-icon">⛓️</div>
+            <h3>Ethereum Blockchain</h3>
+            <p>Document hashes are stored on an immutable, decentralised ledger using Solidity smart contracts. Only authorised issuers can register.</p>
+          </div>
+          <div class="about-item">
+            <div class="about-icon">🔐</div>
+            <h3>SHA-256 Cryptography</h3>
+            <p>A unique 256-bit fingerprint is computed for every file. Even a single changed byte produces a completely different hash.</p>
+          </div>
+          <div class="about-item">
+            <div class="about-icon">🛡️</div>
+            <h3>Tamper Detection</h3>
+            <p>During verification, the computed hash is compared against the on-chain record. Any mismatch immediately flags tampering.</p>
+          </div>
+          <div class="about-item">
+            <div class="about-icon">🔒</div>
+            <h3>Privacy-Preserving Verification</h3>
+            <p>In Private mode the file is hashed inside the browser (Web Crypto API) – only the hash is sent to the server.</p>
+          </div>
+          <div class="about-item">
+            <div class="about-icon">📱</div>
+            <h3>QR Codes &amp; Certificates</h3>
+            <p>Every registration gets a QR code and a downloadable PDF verification certificate for instant mobile re-verification.</p>
+          </div>
+          <div class="about-item">
+            <div class="about-icon">🗄️</div>
+            <h3>MSSQL Metadata &amp; Audit Trail</h3>
+            <p>Metadata and a full verification log are stored off-chain. If the database is down, the app falls back to on-chain data.</p>
+          </div>
+        </div>
+
+        <div class="tech-stack">
+          <h3>Technology Stack</h3>
+          <div class="tech-list">
+            <span class="tech-badge">Solidity 0.8.x</span>
+            <span class="tech-badge">Hardhat</span>
+            <span class="tech-badge">ethers.js v6</span>
+            <span class="tech-badge">Node.js + Express</span>
+            <span class="tech-badge">MSSQL</span>
+            <span class="tech-badge">SHA-256</span>
+            <span class="tech-badge">Web Crypto API</span>
+            <span class="tech-badge">PDFKit</span>
+            <span class="tech-badge">QR Code</span>
+          </div>
+        </div>
+
+        <p class="about-footer">
+          Minor Project · Justin Nsabimbona · NFSU Goa · 2026
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── TOAST ─────────────────────────────────────────────────── -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

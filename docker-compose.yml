@@ -1,0 +1,17 @@
+# Optional: run SQL Server in Docker instead of installing it.
+#   docker compose up -d
+# Then use DB_USER=sa and DB_PASSWORD=YourStrong@Password123 in backend/.env
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: docverify-mssql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "YourStrong@Password123"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql-data:/var/opt/mssql
+volumes:
+  mssql-data:
